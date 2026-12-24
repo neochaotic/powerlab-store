@@ -22,6 +22,12 @@ services:
     cap_add:
     - NET_ADMIN
     - NET_RAW
+    # Docker's default AppArmor profile plus D-Bus access to BlueZ, so
+    # Bluetooth works on hosts whose AppArmor mediates D-Bus (Ubuntu).
+    # PowerLab installs and loads the profile; it drops this option on
+    # hosts where the profile is not loaded (core ADR-0051).
+    security_opt:
+    - apparmor=powerlab-homeassistant
     restart: unless-stopped
     # Home Assistant needs time to flush its database and state on stop.
     stop_grace_period: 60s
@@ -63,17 +69,17 @@ x-powerlab:
     audit_notes: Official Home Assistant Container image (ghcr.io/home-assistant), version tag plus multi-arch index digest.
       network_mode host is a documented per-app exception (docs/adr/0001-home-assistant-host-network.md) because discovery
       needs multicast. No privileged mode; cap_add is limited to NET_ADMIN and NET_RAW for the Bluetooth integration, with
-      the host /run/dbus bound read-only. Bluetooth also needs BlueZ on the host, and on hosts that enforce Docker's default
-      AppArmor profile (Ubuntu) that profile denies D-Bus calls, so Bluetooth stays off there; the app keeps the default
-      profile rather than running unconfined. No Docker socket mount, no device mappings by default, single data bind under
+      the host /run/dbus bound read-only. Bluetooth also needs BlueZ on the host. Runs under PowerLab's
+      powerlab-homeassistant AppArmor profile (docker-default plus D-Bus to org.bluez only) where the host has AppArmor,
+      otherwise under Docker's default; never unconfined. No Docker socket mount, no device mappings by default, single data bind under
       /DATA/PowerLabAppData/homeassistant.
   tips:
     before_install:
       en_us: Linux only (host networking does not work on Docker Desktop). Runs Home Assistant Container, so the Apps (add-ons)
         store is not available; install companion services such as an MQTT broker as separate PowerLab apps. To use a Zigbee,
         Z-Wave or Thread USB stick, follow the PowerLab Home Assistant guide (Fork as Custom App, then add the stick under Devices
-        using its /dev/serial/by-id/ path). Bluetooth needs BlueZ on the host (package bluez, bluetooth service running); on
-        Ubuntu, Docker's default AppArmor profile blocks it, see the guide.
+        using its /dev/serial/by-id/ path). For Bluetooth, the host needs BlueZ (package bluez,
+        bluetooth service running); see the PowerLab Home Assistant guide.
   author: Home Assistant
   developer: Open Home Foundation
   main: homeassistant

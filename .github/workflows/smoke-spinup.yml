@@ -153,6 +153,43 @@ jobs:
                       subprocess.run(['sudo', 'chmod', '777', host_path], check=True)
           EOF
 
+      - name: Drop AppArmor profiles the runner does not have
+        if: env.SKIP != '0'
+        working-directory: Apps/${{ matrix.app }}
+        run: |
+          # Mirrors PowerLab core: a security_opt apparmor=<profile> is only
+          # passed to Docker when that profile is loaded on the host
+          # (core ADR-0051). The runner has none of PowerLab's profiles, and
+          # Docker refuses to start a container whose profile is missing.
+          python3 - <<'EOF'
+          import yaml
+          from pathlib import Path
+          p = Path('docker-compose.yml')
+          d = yaml.safe_load(p.read_text())
+          try:
+              loaded = {l.rsplit(' (', 1)[0] for l in Path('/sys/kernel/security/apparmor/profiles').read_text().splitlines()}
+          except OSError:
+              loaded = set()
+          changed = False
+          for name, svc in (d.get('services') or {}).items():
+              opts = svc.get('security_opt') or []
+              keep = []
+              for o in opts:
+                  prof = o.split('=', 1)[1] if o.startswith('apparmor=') else o.split(':', 1)[1] if o.startswith('apparmor:') else None
+                  if prof and prof != 'unconfined' and prof not in loaded:
+                      print(f'::notice::{name}: AppArmor profile {prof} not loaded on the runner; using Docker default')
+                      changed = True
+                      continue
+                  keep.append(o)
+              if opts and keep != opts:
+                  if keep:
+                      svc['security_opt'] = keep
+                  else:
+                      del svc['security_opt']
+          if changed:
+              p.write_text(yaml.safe_dump(d, sort_keys=False))
+          EOF
+
       - name: Pull images
         if: env.SKIP != '0'
         working-directory: Apps/${{ matrix.app }}
