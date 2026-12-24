@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'Home Assistant: the install tip, description and audit notes now say that Bluetooth needs BlueZ on the host and that Docker''s default AppArmor profile blocks it on Ubuntu. The previous notes claimed NET_ADMIN, NET_RAW and a read-only /run/dbus were enough.'
+time: 2026-12-24T12:45:00.000000Z
+custom:
+  App: homeassistant

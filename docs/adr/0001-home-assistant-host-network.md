@@ -26,6 +26,7 @@ PowerLab core records the same decision for its side in [ADR-0051](https://githu
 - **Negative:** the container shares the host's network stack and can see LAN traffic. That is the trade-off Home Assistant needs; it is limited to this one app and visible in its audit notes.
 - **Negative:** Linux only. Host networking does not work on Docker Desktop (macOS, Windows). The install tip says so.
 - **Negative:** each new Home Assistant release needs a store PR that bumps the tag and digest, then a store release and a re-bundle in core.
+- **Negative (found in testing, 2026-12-24):** `NET_ADMIN`, `NET_RAW` and the read-only `/run/dbus` bind are necessary but not sufficient for Bluetooth. The host must run BlueZ, and on hosts that enforce Docker's `docker-default` AppArmor profile (Ubuntu 24.04 tested) the profile denies the container's D-Bus calls (`DENIED dbus_method_call member="Hello"`). Bluetooth then stays off. Running the app with `apparmor:unconfined` fixes it but removes that confinement, so the catalog entry does not do it; the choice is open (see the PowerLab guide).
 - **Neutral:** adding another app to the allowlist requires its own ADR.
 
 ## Alternatives considered
