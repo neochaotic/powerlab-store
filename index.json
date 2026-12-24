@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "store_version": "0.2.0",
+  "store_version": "0.2.1",
   "min_powerlab_version": "0.7.0",
   "apps_count": 135,
   "apps": [
@@ -1289,7 +1289,7 @@
         "attribution": "Home Assistant (logo trademark of the Open Home Foundation; sourced via CasaOS AppStore)",
         "sha256": "7a725c0b5400b8d43a9866184f7e057ffc68d1dc3e9e416449060c94e7268b83"
       },
-      "compose_sha256": "49f0682000510e7e0ce67a48b6e9b5b29e2ac13effa0f4f46073a7ef3ea2bf51",
+      "compose_sha256": "3bd39023f084dc1d6063deebc610fdaf1ac4f56f6f0e3a95e7b04b9ab384eef3",
       "arch": [
         "amd64",
         "arm64"
