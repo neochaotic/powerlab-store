@@ -1,0 +1,5 @@
+kind: Changed
+body: 'Home Assistant requests the powerlab-homeassistant AppArmor profile (Docker''s default plus D-Bus access to BlueZ), so Bluetooth works on Ubuntu without running unconfined. PowerLab ships and loads the profile and drops the option where it is not loaded. The install tip now only states the BlueZ requirement and points to the guide.'
+time: 2026-12-24T23:00:00.000000Z
+custom:
+  App: homeassistant
