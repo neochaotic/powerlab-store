@@ -1,8 +1,8 @@
 {
   "schema_version": "1",
-  "store_version": "0.1.1",
+  "store_version": "0.2.0",
   "min_powerlab_version": "0.7.0",
-  "apps_count": 134,
+  "apps_count": 135,
   "apps": [
     {
       "store_app_id": "actualbudget",
@@ -1256,6 +1256,40 @@
         "sha256": "eec1922d36d06364efe441eb5e07707128d36bca36066dde620c10d73e497edc"
       },
       "compose_sha256": "eb674e547a6fbd8153689b5158b2c0486ecb9fb4473d7773e6c47a478a634d39",
+      "arch": [
+        "amd64",
+        "arm64"
+      ],
+      "resource_hints": {}
+    },
+    {
+      "store_app_id": "homeassistant",
+      "title": "Home Assistant",
+      "tagline": "Open source home automation that puts local control and privacy first.",
+      "category": "Smart home",
+      "headless": false,
+      "port_map": [
+        {
+          "container": 8123,
+          "host": 8123,
+          "protocol": "http"
+        }
+      ],
+      "source": {
+        "catalog": "powerlab-authored",
+        "upstream_id": "home-assistant",
+        "upstream_repo": "https://github.com/home-assistant/core",
+        "upstream_path": "hand-authored",
+        "transform_version": "1.0-powerlab-secure",
+        "synced_at": "2026-12-24T00:00:00Z"
+      },
+      "icon": {
+        "file": "icon.png",
+        "license": "nominative-fair-use",
+        "attribution": "Home Assistant (logo trademark of the Open Home Foundation; sourced via CasaOS AppStore)",
+        "sha256": "7a725c0b5400b8d43a9866184f7e057ffc68d1dc3e9e416449060c94e7268b83"
+      },
+      "compose_sha256": "49f0682000510e7e0ce67a48b6e9b5b29e2ac13effa0f4f46073a7ef3ea2bf51",
       "arch": [
         "amd64",
         "arm64"
