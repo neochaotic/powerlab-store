@@ -63,14 +63,17 @@ x-powerlab:
     audit_notes: Official Home Assistant Container image (ghcr.io/home-assistant), version tag plus multi-arch index digest.
       network_mode host is a documented per-app exception (docs/adr/0001-home-assistant-host-network.md) because discovery
       needs multicast. No privileged mode; cap_add is limited to NET_ADMIN and NET_RAW for the Bluetooth integration, with
-      the host /run/dbus bound read-only. No Docker socket mount, no device mappings by default, single data bind under
+      the host /run/dbus bound read-only. Bluetooth also needs BlueZ on the host, and on hosts that enforce Docker's default
+      AppArmor profile (Ubuntu) that profile denies D-Bus calls, so Bluetooth stays off there; the app keeps the default
+      profile rather than running unconfined. No Docker socket mount, no device mappings by default, single data bind under
       /DATA/PowerLabAppData/homeassistant.
   tips:
     before_install:
       en_us: Linux only (host networking does not work on Docker Desktop). Runs Home Assistant Container, so the Apps (add-ons)
         store is not available; install companion services such as an MQTT broker as separate PowerLab apps. To use a Zigbee,
         Z-Wave or Thread USB stick, follow the PowerLab Home Assistant guide (Fork as Custom App, then add the stick under Devices
-        using its /dev/serial/by-id/ path).
+        using its /dev/serial/by-id/ path). Bluetooth needs BlueZ on the host (package bluez, bluetooth service running); on
+        Ubuntu, Docker's default AppArmor profile blocks it, see the guide.
   author: Home Assistant
   developer: Open Home Foundation
   main: homeassistant
