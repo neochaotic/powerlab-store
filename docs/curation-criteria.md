@@ -69,7 +69,7 @@ Enforced by [`scripts/check-safety.sh`](../scripts/check-safety.sh):
 |---|---|
 | `privileged: true` | Full host access. |
 | `/var/run/docker.sock` mount | Container can launch arbitrary host containers. |
-| `network_mode: host` | Bypasses network namespace; can sniff/spoof host LAN. |
+| `network_mode: host` | Bypasses network namespace; can sniff/spoof host LAN. Per-app exceptions need an ADR and an entry in `HOST_NETWORK_ALLOWLIST` (today only `homeassistant`, [ADR-0001](adr/0001-home-assistant-host-network.md)). |
 | `pid: host` | Sees all host processes. |
 | `ipc: host` | Can attach to host shared memory. |
 | `cap_add: ALL` or `cap_add: SYS_ADMIN` | Kernel-equivalent privileges. |

@@ -1,0 +1,3 @@
+kind: Fixed
+body: smoke-spinup now actually spins up touched apps. The hardware-skip check exited 1 for apps without special hardware, which failed that step and skipped every later step, so the job passed without running anything.
+time: 2026-12-24T12:00:00.000000Z

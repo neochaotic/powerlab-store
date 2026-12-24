@@ -25,7 +25,7 @@ Per-app checks:
   version):
     - no privileged: true
     - no docker.sock mount
-    - no network_mode: host
+    - no network_mode: host (except HOST_NETWORK_ALLOWLIST, one ADR each)
     - no env_file:
     - no ipc: host / pid: host
     - no cap_add: ALL|SYS_ADMIN
@@ -160,13 +160,20 @@ RCE_PATTERNS = [
 HARDENING_REJECTIONS = [
     (re.compile(r"^\s*privileged:\s*true",      re.M), "privileged: true"),
     (re.compile(r"docker\.sock"),                       "docker.sock mount"),
-    (re.compile(r"^\s*network_mode:\s*['\"]?host", re.M), "network_mode: host"),
     (re.compile(r"^\s*pid:\s*['\"]?host",       re.M), "pid: host"),
     (re.compile(r"^\s*ipc:\s*['\"]?host",       re.M), "ipc: host"),
     (re.compile(r"^\s*env_file:",               re.M), "env_file (forbidden)"),
     (re.compile(r"/DATA/AppData|\$AppID|\$\{?APP_DATA_DIR"),
                                                 "unrewritten upstream volume path"),
 ]
+
+# network_mode: host is rejected for every app except the ones listed
+# here. Each entry needs an ADR under docs/adr/ explaining why the app
+# cannot work on a bridge network. Keep this list short.
+HOST_NETWORK_RE = re.compile(r"^\s*network_mode:\s*['\"]?host", re.M)
+HOST_NETWORK_ALLOWLIST = {
+    "homeassistant",  # docs/adr/0001-home-assistant-host-network.md
+}
 
 ICON_MAX_BYTES = 1024 * 1024  # 1MB — accommodates rehosted upstream icons; optimisation pass deferred
 
@@ -283,6 +290,8 @@ def validate_app(compose_path: Path) -> tuple[list[str], list[str]]:
     for pat, label in HARDENING_REJECTIONS:
         if pat.search(raw):
             errors.append(f"compose contains: {label}")
+    if HOST_NETWORK_RE.search(raw) and app_id not in HOST_NETWORK_ALLOWLIST:
+        errors.append("compose contains: network_mode: host")
 
     # Compose-text grep — RCE patterns in command/entrypoint
     services = compose.get("services") or {}

@@ -1,0 +1,5 @@
+kind: Added
+body: Home Assistant 2026.12.3 (official Container image, pinned by digest). Runs without privileged mode, with host networking for local discovery as a documented per-app exception (ADR-0001). The validate.py and check-safety.sh gates allow network_mode host for this app only.
+time: 2026-12-24T12:00:00.000000Z
+custom:
+  App: homeassistant

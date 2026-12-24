@@ -1,0 +1,76 @@
+name: homeassistant
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:2026.12.3@sha256:fa89e5dd48140095bf5294949a4c8fdf5fd1bcf25bd2ef5b94638a68a140bbae
+    environment:
+      TZ: $TZ
+    # Host networking is required for local discovery (mDNS/zeroconf,
+    # SSDP, HomeKit, Chromecast, DHCP): multicast does not cross the
+    # Docker bridge. Docker ignores published ports in this mode; the
+    # entry below only tells PowerLab which port the UI listens on.
+    # Per-app exception, see docs/adr/0001-home-assistant-host-network.md.
+    network_mode: host
+    ports:
+    - target: 8123
+      published: '8123'
+      protocol: tcp
+    # Instead of privileged: true, grant only what the Bluetooth
+    # integration documents as required (adapter management API).
+    # USB radios (Zigbee, Z-Wave, Thread) are mapped per host under
+    # `devices:` via "Fork as Custom App", using the stable
+    # /dev/serial/by-id/... path of the stick.
+    cap_add:
+    - NET_ADMIN
+    - NET_RAW
+    restart: unless-stopped
+    # Home Assistant needs time to flush its database and state on stop.
+    stop_grace_period: 60s
+    volumes:
+    - type: bind
+      source: /DATA/PowerLabAppData/homeassistant/config
+      target: /config
+    # Host D-Bus, read-only: required by the Bluetooth integration.
+    - type: bind
+      source: /run/dbus
+      target: /run/dbus
+      read_only: true
+version: '3.7'
+x-powerlab:
+  store_app_id: homeassistant
+  title: Home Assistant
+  tagline: Open source home automation that puts local control and privacy first.
+  category: Smart home
+  port_map:
+  - container: 8123
+    host: 8123
+    protocol: http
+  arch:
+  - amd64
+  - arm64
+  source:
+    catalog: powerlab-authored
+    upstream_id: home-assistant
+    upstream_repo: https://github.com/home-assistant/core
+    upstream_path: hand-authored
+    transform_version: 1.0-powerlab-secure
+    synced_at: '2026-12-24T00:00:00Z'
+  icon:
+    file: icon.png
+    license: nominative-fair-use
+    attribution: Home Assistant (logo trademark of the Open Home Foundation; sourced via CasaOS AppStore)
+  security:
+    image_pin: pinned
+    audit_notes: Official Home Assistant Container image (ghcr.io/home-assistant), version tag plus multi-arch index digest.
+      network_mode host is a documented per-app exception (docs/adr/0001-home-assistant-host-network.md) because discovery
+      needs multicast. No privileged mode; cap_add is limited to NET_ADMIN and NET_RAW for the Bluetooth integration, with
+      the host /run/dbus bound read-only. No Docker socket mount, no device mappings by default, single data bind under
+      /DATA/PowerLabAppData/homeassistant.
+  tips:
+    before_install:
+      en_us: Linux only (host networking does not work on Docker Desktop). Runs Home Assistant Container, so the Apps (add-ons)
+        store is not available; install companion services such as an MQTT broker as separate PowerLab apps. To use a Zigbee,
+        Z-Wave or Thread USB stick, follow the PowerLab Home Assistant guide (Fork as Custom App, then add the stick under Devices
+        using its /dev/serial/by-id/ path).
+  author: Home Assistant
+  developer: Open Home Foundation
+  main: homeassistant
