@@ -8,6 +8,7 @@
 #   - privileged: true                    — full host access
 #   - /var/run/docker.sock mount          — container can control Docker
 #   - network_mode: host                  — bypass network namespace
+#                                           (except HOST_NETWORK_ALLOWLIST, one ADR each)
 #   - pid: host / ipc: host               — bypass process/IPC isolation
 #   - cap_add: ALL / SYS_ADMIN            — kernel-equivalent privileges
 #   - bind-mount of system paths (/etc, /var/lib, /usr, /root, /home,
@@ -31,6 +32,12 @@
 
 set -euo pipefail
 
+# Apps allowed to use network_mode: host. Each one needs an ADR under
+# docs/adr/ (keep in sync with HOST_NETWORK_ALLOWLIST in validate.py).
+HOST_NETWORK_ALLOWLIST=(
+  homeassistant  # docs/adr/0001-home-assistant-host-network.md
+)
+
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CATALOG_DIR="$REPO_ROOT/Apps"
 
@@ -46,7 +53,13 @@ scan_file() {
     echo "$relpath: /var/run/docker.sock mount is not allowed (container could control Docker)"
   fi
 
-  if grep -qE "^[[:space:]]*network_mode:[[:space:]]*['\"]?host['\"]?[[:space:]]*\$" "$f"; then
+  local app_id host_net_allowed=0 allowed
+  app_id="$(basename "$(dirname "$f")")"
+  for allowed in "${HOST_NETWORK_ALLOWLIST[@]}"; do
+    [[ "$app_id" == "$allowed" ]] && host_net_allowed=1
+  done
+
+  if [[ "$host_net_allowed" -eq 0 ]] && grep -qE "^[[:space:]]*network_mode:[[:space:]]*['\"]?host['\"]?[[:space:]]*\$" "$f"; then
     echo "$relpath: network_mode: host is not allowed (bypasses network namespace)"
   fi
 

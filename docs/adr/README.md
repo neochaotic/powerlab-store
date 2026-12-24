@@ -11,6 +11,10 @@ Related core decisions providing context:
 - [PowerLab core ADR-0039 — Native curated catalog (security-first)](https://github.com/neochaotic/powerlab/blob/main/docs/decisions/0039-powerlab-native-curated-catalog.md)
 - [PowerLab core ADR-0040 — Proportional engineering hygiene baseline](https://github.com/neochaotic/powerlab/blob/main/docs/decisions/0040-proportional-engineering-hygiene-baseline.md)
 
+## Store ADRs
+
+- [0001 — Home Assistant: host network exception, no privileged mode](0001-home-assistant-host-network.md)
+
 ## ADR template
 
 Use the same format as PowerLab core ([example](https://github.com/neochaotic/powerlab/blob/main/docs/decisions/0040-proportional-engineering-hygiene-baseline.md)):
